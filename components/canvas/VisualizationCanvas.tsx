@@ -25,7 +25,8 @@ const BASE_RATIO = WIDTH / HEIGHT;
  * 产生上下/左右黑边，把画布容器的空间真正交给绘图区。
  */
 function viewBoxFor(width: number, height: number): string {
-  if (!width || !height) {
+  // 尺寸未知或比例异常时退回逻辑画布，保证 viewBox 始终是合法矩形。
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) {
     return `0 0 ${WIDTH} ${HEIGHT}`;
   }
   const ratio = width / height;
@@ -65,6 +66,8 @@ export function VisualizationCanvas({ data, step, solution, speed = 1 }: Props) 
     }
     const update = () => {
       const rect = svg.getBoundingClientRect();
+      // 首帧在布局完成前可能量到 0 尺寸；此时退回逻辑画布，
+      // 避免用 0 计算 viewBox 得到 "0 720 Infinity 0" 之类的非法值。
       setViewBox(viewBoxFor(rect.width, rect.height));
     };
     update();
